@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100b18">
+<title>Habit OS — трекер привычек</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#100d15;--panel:#1a1521;--panel2:#211a2b;--line:#382b46;--text:#f7f2fb;--muted:#a99db2;--purple:#9855dc;--purple2:#bd8bed;--soft:#30213e;--green:#9855dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Montserrat,system-ui,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.wrap{max-width:1180px;margin:auto;padding:28px 24px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:var(--purple);display:grid;place-items:center;font-weight:800;font-size:20px}
+h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.02em}.subtitle{font-size:11px;color:var(--muted);margin-top:3px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:var(--panel2);color:var(--text);font-size:12px;font-weight:700}
+.btn.primary{background:var(--purple);border-color:var(--purple);color:white}.btn:hover{border-color:var(--purple2)}
+h2{font-size:15px;margin:0;font-weight:800}.section-note{font-size:11px;color:var(--muted);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.stat{padding:16px}.stat-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}.stat-value{font-size:25px;font-weight:800;margin-top:8px}.stat-foot{font-size:10px;color:var(--muted);margin-top:2px}
+.main-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr);gap:16px;align-items:start}
+.panel{padding:18px;margin-bottom:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.add-form{display:grid;grid-template-columns:1fr 145px auto;gap:8px;margin-bottom:14px}
+input,select{min-width:0;background:#110d17;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;font-size:12px;outline:none}
+input:focus,select:focus{border-color:var(--purple2)}
+.habits{display:grid;gap:8px}
+.habit{display:flex;align-items:center;gap:10px;background:#15111b;border:1px solid var(--line);border-radius:12px;padding:11px}
+.habit.done{border-color:#68428a;background:#21172c}
+.check{width:23px;height:23px;flex:none;accent-color:var(--purple)}
+.habit-info{flex:1;min-width:0}.habit-name{font-size:12px;font-weight:700;overflow-wrap:anywhere}.habit-meta{font-size:10px;color:var(--muted);margin-top:4px}
+.habit.done .habit-name{text-decoration:line-through;color:var(--muted)}
+.icon-btn{border:0;background:transparent;color:var(--muted);font-size:16px;padding:4px 7px}.icon-btn:hover{color:var(--purple2)}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);font-size:12px}
+.month-controls{display:flex;align-items:center;gap:8px}.month-controls button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:6px 10px}
+.month-name{font-size:13px;font-weight:800;min-width:120px;text-align:center}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weekday{text-align:center;color:var(--muted);font-size:9px;font-weight:700;padding:4px 0}
+.cal-day{aspect-ratio:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#15111b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:var(--muted)}
+.cal-day.empty-day{visibility:hidden}.cal-day.today{outline:1px solid var(--purple2)}
+.cal-day.done-day{background:#60358b;border-color:#9855dc;color:white}.cal-day.partial-day{background:#30203d;border-color:#70449a;color:#e5cfff}
+.cal-day small{font-size:8px;opacity:.85}
+.chart-wrap{height:170px;position:relative;margin-top:8px}
+.chart-wrap svg{width:100%;height:100%;overflow:visible}
+.chart-legend{display:flex;justify-content:space-between;color:var(--muted);font-size:9px;margin-top:4px}
+.progress-list{display:grid;gap:12px}
+.progress-item{display:grid;gap:7px}.progress-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;font-weight:700}
+.progress-top span:last-child{color:var(--purple2)}.track{height:7px;border-radius:99px;background:#34283e;overflow:hidden}.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#793ab5,#c18cf0)}
+.history{display:grid;gap:8px}.history-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:7px 0;font-size:10px}.history-row:last-child{border:0}.history-date{color:var(--muted);white-space:nowrap}
+.footer-note{font-size:10px;color:var(--muted);line-height:1.6;margin:4px 2px}.save-state{font-size:10px;color:var(--purple2);font-weight:700;margin-top:8px}
+.modal{position:fixed;inset:0;background:#05030acc;display:grid;place-items:center;padding:18px;z-index:10}.modal[hidden]{display:none}
+.dialog{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:20px}.dialog h3{margin:0 0 15px;font-size:15px}
+.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:10px;color:var(--muted);font-weight:700}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;transition:.2s;background:#f4eaff;color:#21102f;padding:10px 15px;border-radius:99px;font-size:11px;font-weight:800;z-index:20;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:850px){.main-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.wrap{padding:16px 12px 40px}header{align-items:flex-start}.header-actions{justify-content:flex-end}.btn{padding:8px 10px;font-size:10px}.add-form{grid-template-columns:1fr 1fr}.add-form input{grid-column:1/-1}.add-form button{grid-column:1/-1}.panel{padding:14px}.stat{padding:13px}.stat-value{font-size:22px}.calendar{gap:4px}.cal-day{border-radius:7px}.month-name{min-width:105px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><div class="logo">H</div><div><h1>HABIT OS</h1><div class="subtitle">Простой трекер ежедневных привычек</div></div></div>
+ <div class="header-actions"><button class="btn" id="exportBtn">Экспорт</button><button class="btn" id="importBtn">Импорт</button><input id="importFile" type="file" accept=".json,application/json" hidden></div>
+</header>
+
+<section class="stats">
+ <div class="stat"><div class="stat-label">Сегодня</div><div class="stat-value" id="statToday">0/0</div><div class="stat-foot">выполнено привычек</div></div>
+ <div class="stat"><div class="stat-label">За месяц</div><div class="stat-value" id="statMonth">0%</div><div class="stat-foot">выполнение плана</div></div>
+ <div class="stat"><div class="stat-label">Лучшая серия</div><div class="stat-value" id="statStreak">0 дн.</div><div class="stat-foot">дней подряд</div></div>
+ <div class="stat"><div class="stat-label">Всего привычек</div><div class="stat-value" id="statHabits">0</div><div class="stat-foot">в твоём списке</div></div>
+</section>
+
+<div class="main-grid">
+ <div>
+  <section class="panel">
+   <div class="panel-head"><div><h2>Мои привычки</h2><div class="section-note">Отмечай привычку, когда выполнишь её сегодня</div></div></div>
+   <form class="add-form" id="addForm">
+    <input id="habitName" type="text" maxlength="80" placeholder="Например, читать 20 минут" required>
+    <select id="habitCategory"><option>Здоровье</option><option>Спорт</option><option>Обучение</option><option>Работа</option><option>Личное</option><option>Другое</option></select>
+    <button class="btn primary" type="submit">＋ Добавить привычку</button>
+   </form>
+   <div class="habits" id="habitList"></div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h2>Прогресс по привычкам</h2><div class="section-note">Как часто ты выполнял каждую привычку в этом месяце</div></div></div>
+   <div class="progress-list" id="progressList"></div>
+  </section>
+ </div>
+
+ <div>
+  <section class="panel">
+   <div class="panel-head">
+    <div><h2>Календарь месяца</h2><div class="section-note">Сколько привычек выполнено каждый день</div></div>
+    <div class="month-controls"><button id="prevMonth" aria-label="Предыдущий месяц">‹</button><div class="month-name" id="monthName"></div><button id="nextMonth" aria-label="Следующий месяц">›</button></div>
+   </div>
+   <div class="calendar" id="calendar"></div>
+   <div class="chart-legend"><span>Меньше выполнений</span><span>Больше выполнений</span></div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h2>График активности</h2><div class="section-note">Выполненные привычки по дням выбранного месяца</div></div></div>
+   <div class="chart-wrap" id="monthChart"></div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><div><h2>Последние отметки</h2><div class="section-note">Недавняя история</div></div></div>
+   <div class="history" id="historyList"></div>
+  </section>
+ </div>
+</div>
+<p class="footer-note">Данные автоматически сохраняются в IndexedDB этого браузера на этом устройстве. Закрытие сайта и перезагрузка компьютера не удаляют их. Очистка данных сайта или профиля браузера может удалить базу. Для надёжности регулярно делай экспорт резервной копии.</p>
+<div class="save-state" id="saveState">● Подключение хранилища…</div>
+</div>
+
+<div class="modal" id="modal" hidden><div class="dialog">
+ <h3>Редактировать привычку</h3>
+ <form id="editForm">
+  <div class="field"><label for="editName">Название</label><input id="editName" maxlength="80" required></div>
+  <div class="field"><label for="editCategory">Категория</label><select id="editCategory"><option>Здоровье</option><option>Спорт</option><option>Обучение</option><option>Работа</option><option>Личное</option><option>Другое</option></select></div>
+  <div class="form-actions"><button type="button" class="btn" id="cancelEdit">Отмена</button><button type="submit" class="btn primary">Сохранить</button></div>
+ </form>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+"use strict";
+const DB="HabitOSDatabase",STORE="app";const $=id=>document.getElementById(id);
+let db,data={habits:[],log:{}},monthDate=new Date(),editingId=null;
+const today=()=>key(new Date());
+function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parse(k){const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)}
+function shift(k,n){const d=parse(k);d.setDate(d.getDate()+n);return key(d)}
+function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function read(){return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).get("state");r.onsuccess=()=>res(r.result||{habits:[],log:{}});r.onerror=()=>rej(r.error)})}
+function write(){return new Promise((res,rej)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(data,"state");tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+function isDone(id,k){return !!data.log[k]?.[id]}
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
+function monthKey(){return monthDate.getFullYear()+"-"+String(monthDate.getMonth()+1).padStart(2,"0")}
+function monthDays(){return new Date(monthDate.getFullYear(),monthDate.getMonth()+1,0).getDate()}
+function rateMonth(h){let n=0,days=monthDays();for(let i=1;i<=days;i++)if(isDone(h.id,monthKey()+"-"+String(i).padStart(2,"0")))n++;return Math.round(n/days*100)}
+function bestStreak(){let best=0;data.habits.forEach(h=>{let run=0,keys=Object.keys(data.log).sort();if(!keys.length)return;for(let d=parse(keys[0]),end=parse(today());d<=end;d.setDate(d.getDate()+1)){if(isDone(h.id,key(d))){run++;best=Math.max(best,run)}else run=0}});return best}
+async function save(){try{await write();$("saveState").textContent="● Сохранено локально";render()}catch(e){$("saveState").textContent="Ошибка сохранения";alert("Не удалось сохранить данные. Сделай резервную копию.");console.error(e)}}
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+function renderStats(){const total=data.habits.length,done=data.habits.filter(h=>isDone(h.id,today())).length;let completed=0,possible=total*monthDays();for(let d=1;d<=monthDays();d++){const k=monthKey()+"-"+String(d).padStart(2,"0");data.habits.forEach(h=>{if(isDone(h.id,k))completed++})}$("statToday").textContent=done+"/"+total;$("statMonth").textContent=possible?Math.round(completed/possible*100)+"%":"0%";$("statStreak").textContent=bestStreak()+" дн.";$("statHabits").textContent=total}
+function renderHabits(){const list=$("habitList");list.replaceChildren();if(!data.habits.length){list.append(el("div","empty","Пока нет привычек. Добавь первую выше."));return}
+data.habits.forEach(h=>{const row=el("div","habit"+(isDone(h.id,today())?" done":"")),check=el("input","check");check.type="checkbox";check.checked=isDone(h.id,today());check.setAttribute("aria-label","Выполнено сегодня");check.onchange=async()=>{data.log[today()]??={};if(check.checked)data.log[today()][h.id]=true;else{delete data.log[today()][h.id];if(!Object.keys(data.log[today()]).length)delete data.log[today()]}await save()};
+const info=el("div","habit-info");info.append(el("div","habit-name",h.name),el("div","habit-meta",h.category));const edit=el("button","icon-btn","✎");edit.title="Редактировать";edit.onclick=()=>openEdit(h.id);const del=el("button","icon-btn","×");del.title="Удалить";del.onclick=async()=>{if(confirm("Удалить привычку и всю её историю?")){data.habits=data.habits.filter(x=>x.id!==h.id);Object.keys(data.log).forEach(k=>{delete data.log[k][h.id];if(!Object.keys(data.log[k]).length)delete data.log[k]});await save()}};row.append(check,info,edit,del);list.append(row)})}
+function renderCalendar(){const cal=$("calendar");cal.replaceChildren();const names=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];names.forEach(n=>cal.append(el("div","weekday",n)));const first=new Date(monthDate.getFullYear(),monthDate.getMonth(),1),offset=(first.getDay()+6)%7,total=monthDays();for(let i=0;i<offset;i++)cal.append(el("div","cal-day empty-day",""));
+for(let d=1;d<=total;d++){const k=monthKey()+"-"+String(d).padStart(2,"0"),n=data.habits.filter(h=>isDone(h.id,k)).length,day=el("div","cal-day"+(data.habits.length&&n===data.habits.length?" done-day":n?" partial-day":"")+(k===today()?" today":""));day.append(el("span","",String(d)));if(data.habits.length)day.append(el("small","",n+"/"+data.habits.length));cal.append(day)}
+$("monthName").textContent=monthDate.toLocaleDateString("ru-RU",{month:"long",year:"numeric"})}
+function renderChart(){const box=$("monthChart"),days=monthDays(),vals=[];for(let d=1;d<=days;d++){const k=monthKey()+"-"+String(d).padStart(2,"0");vals.push(data.habits.length?data.habits.filter(h=>isDone(h.id,k)).length/data.habits.length*100:0)}
+const W=600,H=170,L=28,R=8,T=10,B=25,innerW=W-L-R,innerH=H-T-B;let bars="",labels="";vals.forEach((v,i)=>{const bw=Math.max(2,innerW/days-3),x=L+i*innerW/days+(innerW/days-bw)/2,y=T+innerH*(1-v/100),height=innerH*v/100;bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,height).toFixed(1)}" rx="3" fill="#9855dc" opacity="${v?0.95:0.2}"/>`;if((i===0)||(i+1)%5===0||i===days-1)labels+=`<text x="${(L+i*innerW/days+innerW/days/2).toFixed(1)}" y="${H-5}" text-anchor="middle" fill="#a99db2" font-size="10">${i+1}</text>`});
+box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="График процента выполнения привычек по дням месяца"><line x1="${L}" y1="${T}" x2="${W-R}" y2="${T}" stroke="#382b46"/><line x1="${L}" y1="${T+innerH/2}" x2="${W-R}" y2="${T+innerH/2}" stroke="#382b46"/><line x1="${L}" y1="${T+innerH}" x2="${W-R}" y2="${T+innerH}" stroke="#382b46"/><text x="2" y="${T+4}" fill="#a99db2" font-size="9">100%</text><text x="9" y="${T+innerH/2+3}" fill="#a99db2" font-size="9">50%</text><text x="17" y="${T+innerH+3}" fill="#a99db2" font-size="9">0</text>${bars}${labels}</svg>`}
+function renderProgress(){const box=$("progressList");box.replaceChildren();if(!data.habits.length){box.append(el("div","empty","Добавь привычки, чтобы увидеть статистику."));return}data.habits.forEach(h=>{const row=el("div","progress-item"),top=el("div","progress-top");top.append(el("span","",h.name),el("span","",rateMonth(h)+"%"));const track=el("div","track"),fill=el("div","fill");fill.style.width=rateMonth(h)+"%";track.append(fill);row.append(top,track);box.append(row)})}
+function renderHistory(){const box=$("historyList");box.replaceChildren();const entries=[];Object.entries(data.log).forEach(([k,v])=>Object.keys(v).forEach(id=>{if(v[id]){const h=data.habits.find(x=>x.id===id);entries.push({k,name:h?.name||"Удалённая привычка"})}}));entries.sort((a,b)=>b.k.localeCompare(a.k));if(!entries.length){box.append(el("div","empty","Отметок пока нет."));return}entries.slice(0,7).forEach(x=>{const r=el("div","history-row");r.append(el("span","",x.name),el("span","history-date",parse(x.k).toLocaleDateString("ru-RU",{day:"numeric",month:"short"})));box.append(r)})}
+function render(){renderStats();renderHabits();renderCalendar();renderChart();renderProgress();renderHistory()}
+function openEdit(id){const h=data.habits.find(x=>x.id===id);if(!h)return;editingId=id;$("editName").value=h.name;$("editCategory").value=h.category;$("modal").hidden=false}
+function closeEdit(){$("modal").hidden=true;editingId=null}
+$("addForm").onsubmit=async e=>{e.preventDefault();const name=$("habitName").value.trim();if(!name)return;data.habits.push({id:uid(),name,category:$("habitCategory").value});$("habitName").value="";await save();toast("Привычка добавлена")};
+$("editForm").onsubmit=async e=>{e.preventDefault();const h=data.habits.find(x=>x.id===editingId);if(!h)return;h.name=$("editName").value.trim();h.category=$("editCategory").value;closeEdit();await save();toast("Изменения сохранены")};
+$("cancelEdit").onclick=closeEdit;$("modal").onclick=e=>{if(e.target===$("modal"))closeEdit()};
+$("prevMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()-1);render()};
+$("nextMonth").onclick=()=>{monthDate.setMonth(monthDate.getMonth()+1);render()};
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({format:"HabitOS-backup-v1",exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="habit-os-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);toast("Резервная копия скачана")};
+$("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=JSON.parse(await f.text()),incoming=p.data||p;if(!Array.isArray(incoming.habits)||!incoming.log)throw Error();if(confirm("Импорт заменит текущие данные. Продолжить?")){data=incoming;await save();toast("Данные восстановлены")}}catch(err){alert("Не удалось прочитать файл резервной копии.")}e.target.value=""};
+(async()=>{try{db=await openDB();data=await read();if(!Array.isArray(data.habits)||!data.log)data={habits:[],log:{}};$("saveState").textContent="● Локальная база подключена · IndexedDB";render()}catch(e){$("saveState").textContent="Ошибка подключения хранилища";$("habitList").append(el("div","empty","Не удалось подключить локальное хранилище в этом браузере."));console.error(e)}})();
+})();
+</script>
+</body>
+</html>
